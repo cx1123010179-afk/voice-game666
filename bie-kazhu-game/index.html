@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>别卡住挑战</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  width:100vw;
+  height:100vh;
+  overflow:hidden;
+  font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+  background:#eaf8ff;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+.phone{
+  width:min(100vw,420px);
+  height:100vh;
+  max-height:920px;
+  aspect-ratio:9/16;
+  position:relative;
+  overflow:hidden;
+  background:#fff;
+}
+.page{
+  position:absolute;
+  inset:0;
+  padding:32px 24px;
+  display:none;
+  background-size:cover;
+  background-position:center;
+}
+.page.active{display:block;}
+.content{
+  position:relative;
+  z-index:2;
+  height:100%;
+  padding-top:285px; /* 数字越大，内容越往下 */
+}
+h1{
+  color:#1686a8;
+  font-size:34px;
+  line-height:1.2;
+  margin-top:450px;   /* 往下 */
+  margin-left:20px;  /* 往右 */
+  margin-bottom:14px;
+}
+h2{
+  color:#1686a8;
+  font-size:26px;
+  margin-bottom:12px;
+}
+p{
+  color:#456;
+  line-height:1.6;
+  font-size:15px;
+}
+.card{
+  background:rgba(255,255,255,.82);
+  border:1px solid rgba(110,200,210,.35);
+  border-radius:22px;
+  padding:18px;
+  margin:14px 0;
+  box-shadow:0 8px 24px rgba(80,160,180,.16);
+}
+.btn{
+  width:60%;
+  border:none;
+  border-radius:24px;
+  padding:7px;
+  margin-top:14px;
+  color:white;
+  font-size:17px;
+  font-weight:bold;
+  background:linear-gradient(90deg,#48bdd1,#7edcaa);
+  margin-left:auto;
+  margin-right:auto;
+  display:block;
+}
+.btn.yellow{
+  background:linear-gradient(90deg,#f5c94c,#7edcaa);
+}
+.btn.gray{
+  background:#dceef2;
+  color:#277188;
+}
+.scene-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-top:60px;
+}
+.scene-item{
+  background:rgba(255,255,255,.86);
+  border-radius:20px;
+  padding:14px;
+  border:1px solid rgba(110,200,210,.3);
+  min-height:110px;
+}
+.scene-item b{
+  display:block;
+  color:#1686a8;
+  margin-bottom:6px;
+}
+.bar{
+  width:100%;
+  height:14px;
+  background:#d9eef3;
+  border-radius:20px;
+  overflow:hidden;
+  margin-top:8px;
+}
+.bar-inner{
+  height:100%;
+  width:100%;
+  background:linear-gradient(90deg,#7edcaa,#48bdd1);
+  border-radius:20px;
+  transition:.4s;
+}
+.status-row{
+  display:flex;
+  justify-content:space-between;
+  color:#1686a8;
+  font-weight:bold;
+}
+.big-text{
+  font-size:18px;
+  font-weight:bold;
+  color:#1686a8;
+  line-height:1.5;
+  text-align:center;
+}
+.wave{
+  height:80px;
+  margin:24px 0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+}
+.wave span{
+  width:8px;
+  height:30px;
+  background:#50bfd0;
+  border-radius:10px;
+  animation:wave 1s infinite ease-in-out;
+}
+.wave span:nth-child(2){animation-delay:.1s}
+.wave span:nth-child(3){animation-delay:.2s}
+.wave span:nth-child(4){animation-delay:.3s}
+.wave span:nth-child(5){animation-delay:.4s}
+@keyframes wave{
+  0%,100%{height:22px}
+  50%{height:70px}
+}
+.score{
+  font-size:68px;
+  font-weight:900;
+  color:#22a9c7;
+  text-align:center;
+  margin:20px 0;
+}
+.small{
+  font-size:13px;
+  color:#789;
+  text-align:center;
+  margin-top:10px;
+}
+#home .btn{
+  position:absolute;
+  top:79%;
+  left:50%;
+  transform:translateX(-50%);
+  width:75%;
+}
+#recordPage h2{
+  font-size:30px;
+  color:yellow;
+  margin-top:20px;
+  text-align:center;
+}
+#recordPage .content{
+  padding-top:400px;
+}
+#statusPage h2{
+  font-size:30px;
+  color:yellow;
+  text-align:center;
+  margin-top:220px;
+}
+#resultPage{
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+}
+</style>
+</head>
+
+<body>
+<div class="phone">
+
+  <!-- 首页 -->
+  <section class="page active" id="home" style="background-image:url('images/cover.jpg')">
+    <div class="overlay"></div>
+    <div class="content">
+      <h1></h1>
+      <p></p>
+      <div class="card">
+        <p>游戏规则：你将进入多个高压开口场景，系统会根据语音识别结果、流畅度、完成度与声音状态，生成你的控场报告。</p>
+      </div>
+      <button class="btn" onclick="showPage('scenePage')">开始挑战</button>
+      <p class="small">清利 · 安全抗菌，稳住关键开口状态</p>
+    </div>
+  </section>
+
+  <!-- 场景选择 -->
+  <section class="page" id="scenePage" style="background-image:url('images/scene-bg.jpg')">
+    <div class="overlay"></div>
+    <div class="content">
+      <h2></h2>
+      <div class="scene-grid" id="sceneGrid"></div>
+    </div>
+  </section>
+
+  <!-- 状态页 -->
+  <section class="page" id="statusPage">
+    <div class="overlay"></div>
+    <div class="content">
+      <h2 id="sceneTitle"></h2>
+      <div class="card">
+        <p id="riskText"></p>
+      </div>
+      <div class="card">
+        <div class="status-row">
+          <span>声音状态值</span>
+          <span id="voiceNum">100%</span>
+        </div>
+        <div class="bar"><div class="bar-inner" id="voiceBar"></div></div>
+      </div>
+      <button class="btn yellow" onclick="useQingli()">使用清利护嗓补给</button>
+      <button class="btn" onclick="goRecord()">进入开口挑战</button>
+      <p class="small">提前安全抗菌，帮助稳定咽喉状态</p>
+    </div>
+  </section>
+
+  <!-- 录音页 -->
+  <section class="page" id="recordPage">
+    <div class="overlay"></div>
+    <div class="content">
+      <h2>请稳住这一句</h2>
+      <div class="card">
+        <p class="big-text" id="speakText"></p>
+      </div>
+
+      <div class="wave" id="wave" style="display:none;">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <button class="btn" onclick="startRecord()">开始语音识别</button>
+      <button class="btn gray" onclick="finishRecord()">完成并评分</button>
+
+      <div class="card">
+        <p>识别内容：</p>
+        <p id="transcript">等待开口中……</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 结果页 -->
+  <section
+class="page"
+id="resultPage"
+style="background-image:url('images/result.jpg')">
+    <div class="overlay"></div>
+    <div class="content">
+      <h2>AI控场报告</h2>
+      <div class="score" id="score">0</div>
+      <div class="card">
+        <p id="resultTitle" class="big-text"></p>
+        <p id="resultDesc"></p>
+      </div>
+      <div class="card">
+        <p id="detailScore"></p>
+      </div>
+      <button class="btn" onclick="restart()">再挑战一次</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+let voiceStatus = 100;
+let currentScene = null;
+let usedQingli = false;
+let transcriptText = "";
+let recognition = null;
+let startTime = 0;
+let endTime = 0;
+
+const scenes = [
+  {
+    name:"会议汇报",
+    bg:"images/meeting.jpg",
+    risk:"连续开会后，嗓子开始干涩，声音状态下降。",
+    text:"我认为这个方案最大的亮点，是能让用户在关键时刻稳住表达。"
+  },
+  {
+    name:"课堂回答",
+    bg:"images/classroom.jpg",
+    risk:"突然被点名，紧张加上咽喉不适，开口更容易卡住。",
+    text:"我想回答的是，真正影响表达的，不只是内容，还有声音状态。"
+  },
+  {
+    name:"面试自我介绍",
+    bg:"images/interview.jpg",
+    risk:"面试前反复练习，用嗓过度，声音稳定度下降。",
+    text:"您好，我是一个认真准备并且希望稳定发挥的人。"
+  },
+  {
+    name:"直播开场",
+    bg:"images/live.jpg",
+    risk:"长时间直播前，咽喉状态不足，容易出现声音发虚。",
+    text:"大家好，欢迎来到今天的直播间，今天我想和大家聊聊开口状态。"
+  },
+  {
+    name:"K歌开麦",
+    bg:"images/karaoke.jpg",
+    risk:"刚刚高强度唱歌，声音有点沙哑，高音容易不稳。",
+    text:"这一句我要稳稳唱出来，不让声音在关键时刻掉线。"
+  },
+  {
+    name:"情感表达",
+    bg:"images/love.jpg",
+    risk:"越重要的话越紧张，嗓子一紧，反而说不出口。",
+    text:"其实这句话我想说很久了，谢谢你一直在我身边。"
+  }
+];
+
+function showPage(id){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function initScenes(){
+  const grid = document.getElementById("sceneGrid");
+  scenes.forEach((s,i)=>{
+    const div = document.createElement("div");
+    div.className="scene-item";
+    div.innerHTML=`<b>${s.name}</b><p>${s.risk}</p>`;
+    div.onclick=()=>selectScene(i);
+    grid.appendChild(div);
+  });
+}
+
+function selectScene(i){
+  currentScene = scenes[i];
+  usedQingli = false;
+  voiceStatus = Math.floor(58 + Math.random()*18);
+  document.getElementById("statusPage").style.backgroundImage=`url('${currentScene.bg}')`;
+  document.getElementById("sceneTitle").innerText=currentScene.name;
+  document.getElementById("riskText").innerText=currentScene.risk;
+  updateVoice();
+  showPage("statusPage");
+}
+
+function updateVoice(){
+  document.getElementById("voiceNum").innerText=voiceStatus+"%";
+  document.getElementById("voiceBar").style.width=voiceStatus+"%";
+}
+
+function useQingli(){
+  usedQingli=true;
+  voiceStatus=Math.min(100,voiceStatus+30);
+  document.getElementById("riskText").innerText="已使用清利护嗓补给：安全抗菌，帮助稳定咽喉状态，关键开口前更安心。";
+  updateVoice();
+}
+
+function goRecord(){
+  transcriptText="";
+  document.getElementById("recordPage").style.backgroundImage=`url('${currentScene.bg}')`;
+  document.getElementById("speakText").innerText=currentScene.text;
+  document.getElementById("transcript").innerText="等待开口中……";
+  showPage("recordPage");
+}
+
+function startRecord(){
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SpeechRecognition){
+    alert("当前浏览器不支持语音识别，请用 Chrome 或 Edge 打开。");
+    return;
+  }
+
+  recognition = new SpeechRecognition();
+  recognition.lang = "zh-CN";
+  recognition.continuous = true;
+  recognition.interimResults = true;
+
+  startTime = Date.now();
+  document.getElementById("wave").style.display="flex";
+  document.getElementById("transcript").innerText="正在识别……";
+
+  recognition.onresult = function(event){
+    let text = "";
+    for(let i=0;i<event.results.length;i++){
+      text += event.results[i][0].transcript;
+    }
+    transcriptText=text;
+    document.getElementById("transcript").innerText=text;
+  };
+
+  recognition.onerror=function(){
+    document.getElementById("transcript").innerText="识别失败，请重新尝试。";
+  };
+
+  recognition.start();
+}
+
+function finishRecord(){
+  endTime = Date.now();
+  document.getElementById("wave").style.display="none";
+  if(recognition) recognition.stop();
+
+  const finalScore = aiScore();
+  showResult(finalScore);
+}
+
+function aiScore(){
+  const target = currentScene.text.replace(/[，。？！、“”]/g,"");
+  const user = transcriptText.replace(/[，。？！、“”\s]/g,"");
+
+  let keywordScore = 0;
+  const keywords = ["声音","状态","表达","稳住","关键","开口","大家","方案","谢谢"];
+  keywords.forEach(k=>{
+    if(user.includes(k)) keywordScore += 6;
+  });
+  keywordScore=Math.min(35,keywordScore);
+
+  let lengthScore = Math.min(25, Math.floor(user.length / target.length * 25));
+  let timeUsed = (endTime-startTime)/1000;
+  let fluencyScore = 25;
+
+  if(timeUsed > 18) fluencyScore -= 8;
+  if(timeUsed > 25) fluencyScore -= 12;
+  if(user.length < 8) fluencyScore -= 15;
+
+  let voiceScore = Math.floor(voiceStatus * 0.15);
+  let bonus = usedQingli ? 8 : 0;
+
+  return Math.max(20, Math.min(100, keywordScore + lengthScore + fluencyScore + voiceScore + bonus));
+}
+
+function showResult(score){
+  document.getElementById("score").innerText=score;
+
+  let title, desc;
+  if(score>=85){
+    title="稳住全场型";
+    desc="你的表达完成度很高，声音状态也比较稳定。关键开口前提前护嗓，是你稳住场面的底气。";
+  }else if(score>=65){
+    title="轻微卡壳型";
+    desc="你的表达基本完成，但声音状态还有提升空间。重要开口前，记得先关注咽喉状态。";
+  }else{
+    title="声音掉线型";
+    desc="这一次不是不会说，而是声音没完全稳住。别让咽喉不适，影响关键表达。";
+  }
+
+  document.getElementById("resultTitle").innerText=title;
+  document.getElementById("resultDesc").innerText=desc;
+  document.getElementById("detailScore").innerHTML=
+    `声音状态值：${voiceStatus}%<br>清利护嗓补给：${usedQingli?"已使用":"未使用"}<br>AI识别内容：${transcriptText || "未识别到有效语音"}`;
+
+  showPage("resultPage");
+}
+
+function restart(){
+  voiceStatus=100;
+  usedQingli=false;
+  transcriptText="";
+  showPage("home");
+}
+
+initScenes();
+</script>
+</body>
+</html>
